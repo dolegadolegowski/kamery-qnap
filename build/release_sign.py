@@ -633,8 +633,10 @@ def publish(args: argparse.Namespace) -> None:
                 "--title", f"Kamery QNAP {version}", "--notes-file", str(notes), *paths,
                 capture=False,
             )  # fmt: skip
-    run("gh", "release", "edit", tag, "--repo", repo, "--draft=false", "--latest", capture=False)
+    # :stable (first installs pull it) moves while the release is still a draft: a run
+    # stopped before the release is public is simply run again and moves it again
     run("docker", "buildx", "imagetools", "create", "-t", f"{image}:stable", f"{image}@{digest}")
+    run("gh", "release", "edit", tag, "--repo", repo, "--draft=false", "--latest", capture=False)
     print(f"published {tag}; {image}:stable now points at {digest}")
     check_latest(repo, tag)
 

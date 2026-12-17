@@ -238,3 +238,14 @@ def test_managed_hls_route_rejects_missing_token_before_stream_lookup(tmp_path):
         assert response.status_code == 401
     finally:
         app.dependency_overrides.clear()
+
+
+def test_api_docs_are_off_unless_asked_for(monkeypatch):
+    # Swagger UI comes from a public CDN and would run with the panel's rights
+    assert app.docs_url is None
+    assert app.openapi_url is None
+    with TestClient(app) as client:
+        assert client.get("/api/docs").status_code == 404
+        assert client.get("/api/openapi.json").status_code == 404
+    monkeypatch.setenv("API_DOCS", "true")
+    assert Settings().api_docs is True

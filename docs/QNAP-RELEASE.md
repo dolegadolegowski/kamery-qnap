@@ -69,7 +69,7 @@ Zasada: **GitHub nie ma żadnych kluczy, haseł, loginów ani tokenów i niczego
    3. sprawdza etykiety wysłanego obrazu i to, że da się go pobrać bez logowania;
    4. zapisuje `release.json`: skrót wysłanego obrazu, commit i skróty plików wydania. Podpisuje go (`release.json.sig`);
    5. pokazuje podsumowanie i pyta o zgodę;
-   6. tworzy wydanie na GitHubie i przestawia tag obrazu `stable`;
+   6. przestawia tag obrazu `stable` i dopiero potem upublicznia wydanie na GitHubie (przerwane w tym miejscu uruchomienie wystarczy powtórzyć);
    7. sprawdza bez logowania, że GitHub podaje to wydanie jako najnowsze, czyli że QNAP je zobaczy.
 
    Do wydania trafia wyłącznie sześć plików: obraz `.tar`, `docker-compose.yml`, `INSTRUKCJA.md`, `release.json`, `release.json.sig` i `SHA256SUMS`. Jeśli w `dist/qnap-X.Y.Z` jest cokolwiek innego, skrypt się zatrzymuje. **Nigdy nie kładź tam `kamery-dane.tar`.** Ten plik zawiera hasła i zostaje poza repozytorium i poza wydaniami.

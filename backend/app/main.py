@@ -155,12 +155,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await app.state.media_gateway.close()
 
 
+# Swagger UI comes from a public CDN and would run with the panel's rights: off by default
+api_docs = settings.platform_mode == "standalone" and settings.api_docs
 app = FastAPI(
     title="Podgląd kamer Imou",
     version=settings.app_version,
-    docs_url="/api/docs" if settings.platform_mode == "standalone" else None,
+    docs_url="/api/docs" if api_docs else None,
     redoc_url=None,
-    openapi_url="/api/openapi.json" if settings.platform_mode == "standalone" else None,
+    openapi_url="/api/openapi.json" if api_docs else None,
     lifespan=lifespan,
 )
 app.add_middleware(RequestContextMiddleware)

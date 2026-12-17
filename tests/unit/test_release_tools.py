@@ -751,3 +751,42 @@ def test_export_never_includes_private_files() -> None:
     assert public_export.excluded("AGENTS.md", patterns)
     assert not public_export.excluded("docs/QNAP.md", patterns)
     assert "local.mk" not in public_export.git_files()
+
+
+def test_stable_moves_before_the_release_goes_public(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # a run stopped between the two steps must leave a draft (a rerun finishes it),
+    # never a public release whose :stable tag was not moved
+    calls: list[tuple[str, ...]] = []
+    (tmp_path / "dist" / "qnap-0.4.0").mkdir(parents=True)
+    monkeypatch.setattr(release_sign, "ROOT", tmp_path)
+    monkeypatch.setattr(release_sign, "load_signing_keys", lambda: [])
+    monkeypatch.setattr(release_sign, "preflight", lambda tag: ("o/kamery-qnap", "0.4.0", "c" * 40))
+    monkeypatch.setattr(
+        release_sign, "build_and_push", lambda *a: ("ghcr.io/o/kamery-qnap", "sha256:" + "d" * 64)
+    )
+    monkeypatch.setattr(release_sign, "anonymous_manifest", lambda *a: None)
+    monkeypatch.setattr(
+        release_sign, "release_assets", lambda dist, v: ["a.tar", "release.json", "SHA256SUMS"]
+    )
+    monkeypatch.setattr(release_sign, "write_release", lambda *a: b"{}")
+    monkeypatch.setattr(release_sign, "signature_for", lambda keys, raw: b"sig")
+    monkeypatch.setattr(release_sign, "verify_bytes", lambda raw, sig: [])
+    monkeypatch.setattr(release_sign, "sha256_file", lambda path: "0" * 64)
+    monkeypatch.setattr(release_sign, "check_latest", lambda repo, tag: None)
+    monkeypatch.setattr(
+        release_sign.subprocess,
+        "run",
+        lambda *a, **k: subprocess.CompletedProcess(a, 1, "", "release not found"),
+    )
+
+    def record(*args: str, capture: bool = True, env: dict[str, str] | None = None) -> str:
+        calls.append(args)
+        return ""
+
+    monkeypatch.setattr(release_sign, "run", record)
+    release_sign.publish(argparse.Namespace(tag="v0.4.0", yes=True))
+    stable = next(i for i, c in enumerate(calls) if c[:3] == ("docker", "buildx", "imagetools"))
+    public = next(i for i, c in enumerate(calls) if "--draft=false" in c)
+    assert stable < public

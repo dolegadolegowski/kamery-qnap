@@ -124,3 +124,47 @@ async def test_replace_many_commits_replacements_and_keeps_unrelated_camera(tmp_
     assert any(camera.id == unrelated.id for camera in persisted)
     assert any(camera.id == replacements[0].id for camera in persisted)
     assert all(camera.id != old.id for camera in persisted)
+
+
+def test_an_empty_key_file_left_by_a_failed_first_start_is_replaced(tmp_path):
+    settings = Settings(data_dir=tmp_path)
+    settings.fallback_master_key_path.parent.mkdir(parents=True, exist_ok=True)
+    settings.fallback_master_key_path.write_bytes(b"")
+
+    cipher = CredentialCipher(settings)
+
+    assert settings.fallback_master_key_path.read_bytes().strip()
+    assert CredentialCipher(settings).decrypt(cipher.encrypt("x")) == "x"
+    assert sorted(p.name for p in settings.fallback_master_key_path.parent.iterdir()) == [
+        settings.fallback_master_key_path.name
+    ]
+
+
+def test_a_failed_key_write_leaves_no_key_file_behind(tmp_path, monkeypatch):
+    import os
+
+    settings = Settings(data_dir=tmp_path)
+    real_fsync = os.fsync
+
+    def full_disk(fd):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(os, "fsync", full_disk)
+    with pytest.raises(OSError):
+        CredentialCipher(settings)
+    assert not settings.fallback_master_key_path.exists()
+    assert list(settings.fallback_master_key_path.parent.iterdir()) == []
+
+    monkeypatch.setattr(os, "fsync", real_fsync)
+    assert CredentialCipher(settings).decrypt(CredentialCipher(settings).encrypt("y")) == "y"
+
+
+def test_a_corrupt_key_file_is_never_replaced(tmp_path):
+    from backend.app.crypto import SecretStoreError
+
+    settings = Settings(data_dir=tmp_path)
+    settings.fallback_master_key_path.parent.mkdir(parents=True, exist_ok=True)
+    settings.fallback_master_key_path.write_bytes(b"not-a-key")
+    with pytest.raises(SecretStoreError):
+        CredentialCipher(settings)
+    assert settings.fallback_master_key_path.read_bytes() == b"not-a-key"

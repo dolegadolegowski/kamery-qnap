@@ -19,6 +19,9 @@
 - PyJWT 2.15.0 (z 2.13.0): poprawki bezpieczeństwa opublikowane w grudniu 2026 (PYSEC-2026-4140…4152, PYSEC-2026-4183, GHSA-pxh4-856f-4h89);
 - obraz dostaje przy budowaniu bieżące poprawki bezpieczeństwa Debiana (m.in. OpenSSL, zlib, perl, util-linux); interfejs WWW zbudowany z Vite 6.4.6 i zaktualizowanymi zależnościami bez znanych podatności;
 - MediaMTX 1.20.0 zbudowany z Go 1.26.12 i poprawionymi bibliotekami (pion/dtls 3.1.16, golang.org/x/net 0.65.0, x/crypto 0.62.0, x/text 0.45.0);
+- klucz szyfrowania danych kamer zapisuje się w całości albo wcale: pierwsze uruchomienie przy pełnym dysku nie zostawia już pustego pliku klucza, przez który aplikacja nie startowała aż do ręcznego usunięcia (pusty plik z takiej awarii jest zastępowany nowym kluczem, uszkodzony nigdy);
+- strona `/api/docs` (Swagger UI ładowany z zewnętrznego CDN) jest domyślnie wyłączona; włącza ją `API_DOCS=true`;
+- `make qnap-publish` przestawia `stable` jeszcze przed upublicznieniem wydania, więc przerwane uruchomienie wystarczy powtórzyć;
 - hub Domofonu jest w repozytorium (`domofon-hub/`, `make domofon-sync` / `domofon-check`).
 - obraz instaluje pakiety Pythona z `backend/requirements.lock`: cały zestaw zależności przypięty do wersji i sprawdzany po skrótach (`make requirements-lock`); obrazy bazowe i frontend BuildKit są przypięte po skrótach.
 

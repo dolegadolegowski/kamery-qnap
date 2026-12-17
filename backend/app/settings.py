@@ -114,6 +114,9 @@ class Settings(BaseSettings):
     )
     tv_open_lan: bool = Field(default=False, validation_alias="TV_OPEN_LAN")
     lan_only: bool = Field(default=False, validation_alias="LAN_ONLY")
+    # the interactive API docs (/api/docs) load Swagger UI from a public CDN into a
+    # page with the panel's rights, so they are off unless asked for (development)
+    api_docs: bool = Field(default=False, validation_alias="API_DOCS")
     forwarded_allow_ips: str = Field(default="*", validation_alias="FORWARDED_ALLOW_IPS")
     import_dir: Path | None = Field(default=None, validation_alias="IMPORT_DIR")
     # status file written by the QNAP self-updater (its volume, mounted read-only)
