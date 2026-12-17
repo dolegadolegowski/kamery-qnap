@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.83.0",
-    "@tanstack/react-router": "^1.130.12",
+    "@tanstack/react-router": "^1.171.0",
     "hls.js": "^1.6.7",
     "lucide-react": "^0.468.0",
     "react": "^19.1.0",
@@ -23,8 +23,8 @@
   "devDependencies": {
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
-    "@vitejs/plugin-react": "^4.6.0",
+    "@vitejs/plugin-react": "^4.7.0",
     "typescript": "~5.8.3",
-    "vite": "^6.3.5"
+    "vite": "^6.4.6"
   }
 }

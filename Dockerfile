@@ -62,8 +62,11 @@ RUN rm -rf \
 COPY --chown=app:app backend/ ./backend/
 COPY --from=frontend-build --chown=app:app /build/frontend/dist ./frontend/dist/
 
-# ffmpeg composes the 3x3 TV mosaic (0.3.0); no recommends keeps the image small
+# ffmpeg composes the 3x3 TV mosaic (0.3.0); no recommends keeps the image small.
+# upgrade: Debian security fixes published after the pinned base image was built
+# (CI fails the build on any fixable HIGH or CRITICAL finding)
 RUN apt-get update \
+    && apt-get upgrade --yes \
     && apt-get install --yes --no-install-recommends ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
