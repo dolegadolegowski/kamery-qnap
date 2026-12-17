@@ -1,0 +1,67 @@
+apiVersion: portal.platform/v1
+kind: Microservice
+metadata:
+  id: imou-camera-viewer
+  name: Imou Camera Viewer
+  version: 0.4.0
+  description: Responsywny podglad i zarzadzanie kamerami rejestratora Imou przez WWW.
+  icon: icon.svg
+  license:
+    spdx: LicenseRef-Proprietary
+compatibility:
+  platform: ">=1.0.0 <2.0.0"
+  architectures:
+    - linux/amd64
+    - linux/arm64
+distribution:
+  type: offline
+  imageArchives:
+    - images/imou-camera-viewer-0.4.0.oci.tar
+    - images/mediamtx-1.20.0.oci.tar
+runtime:
+  composeFile: compose.yaml
+  ui:
+    service: app
+    internalPort: 8080
+    basePath: /services/imou-camera-viewer/
+    readyPath: /platform/health/ready
+  api:
+    service: app
+    internalPort: 8080
+    basePath: /services/imou-camera-viewer/api/
+  health:
+    livePath: /platform/health/live
+    readyPath: /platform/health/ready
+    timeoutSeconds: 5
+    retries: 12
+    backoffSeconds: 2
+configuration:
+  schema: config.schema.json
+  defaults: config.defaults.json
+  reloadStrategy: restart
+  target:
+    service: app
+    mountPath: /run/portal-config/config.json
+notifications:
+  enabled: true
+  categories:
+    - operation
+update:
+  channel: stable
+  feedUrl: https://updates.invalid/imou-camera-viewer/stable.json
+  allowAutomaticUpdates: false
+  manualApprovalRequired: true
+  migration:
+    required: false
+    reversible: false
+    backupRequired: false
+    manualApprovalRequired: false
+resources:
+  cpu: "2.0"
+  memory: 1Gi
+  pids: 256
+permissions:
+  - imou-camera-viewer.read
+  - imou-camera-viewer.execute
+  - imou-camera-viewer.manage
+  - imou-camera-viewer.admin

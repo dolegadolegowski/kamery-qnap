@@ -1,0 +1,16 @@
+{
+  "name": "domofon-hub",
+  "version": "1.3.0",
+  "description": "Domofon hub: 2x2 camera mosaic (HLS + MPEG-TS), wicket/gate control and doorbell-driven TV app launch",
+  "private": true,
+  "type": "module",
+  "main": "src/main.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "license": "UNLICENSED"
+}

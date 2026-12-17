@@ -1,0 +1,95 @@
+services:
+  app:
+    image: imou-camera-viewer:0.4.0
+    init: true
+    user: "10001:10001"
+    restart: unless-stopped
+    environment:
+      SERVICE_ID: imou-camera-viewer
+      APP_VERSION: 0.4.0
+      PLATFORM_MODE: managed
+      BASE_PATH: /services/imou-camera-viewer/
+      DATA_DIR: /data
+      CONFIG_FILE: /run/portal-config/config.json
+      BOOTSTRAP_BACKUP_FILE: ""
+      MASTER_KEY_FILE: ""
+      SERVICE_TOKEN_FILE: /run/portal-secrets/notification_credential
+      MEDIAMTX_API_URL: http://mediamtx:9997
+      MEDIAMTX_HLS_URL: http://mediamtx:8888
+      JWT_ISSUER: portal-control-api
+      JWT_AUDIENCE: imou-camera-viewer
+      JWT_JWKS_URL: http://control-api:8000/.well-known/jwks.json
+      PLATFORM_NOTIFICATIONS_URL: http://control-api:8000/internal/v1/services/imou-camera-viewer/notifications
+    expose:
+      - "8080"
+    volumes:
+      - camera-data:/data
+    networks:
+      - service
+    depends_on:
+      mediamtx:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/platform/health/ready', timeout=2).read()"]
+      interval: 15s
+      timeout: 3s
+      start_period: 25s
+      retries: 4
+    stop_grace_period: 20s
+
+  mediamtx:
+    image: imou-camera-viewer-mediamtx:1.20.0
+    user: "65534:65534"
+    restart: unless-stopped
+    environment:
+      MTX_API: "yes"
+      MTX_APIADDRESS: :9997
+      MTX_AUTHINTERNALUSERS_0_PERMISSIONS_3_ACTION: api
+      MTX_HLS: "yes"
+      MTX_HLSADDRESS: :8888
+      MTX_HLSALWAYSREMUX: "yes"
+      MTX_HLSVARIANT: fmp4
+      MTX_HLSSEGMENTCOUNT: "4"
+      MTX_HLSSEGMENTDURATION: 1s
+      MTX_WEBRTC: "no"
+      MTX_RTMP: "no"
+      MTX_SRT: "no"
+      MTX_MOQ: "no"
+      MTX_RTSPADDRESS: :8554
+      MTX_LOGLEVEL: warn
+      MTX_LOGSTRUCTURED: "yes"
+    expose:
+      - "8554"
+      - "8888"
+      - "9997"
+    networks:
+      - service
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "/mediamtx", "--version"]
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+      retries: 5
+    stop_grace_period: 15s
+
+volumes:
+  camera-data:
+
+networks:
+  service:
+    driver: bridge
+    internal: true

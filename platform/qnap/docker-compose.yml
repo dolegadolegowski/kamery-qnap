@@ -1,0 +1,95 @@
+# Kamery – mozaika TV i Domofon, wersja @VERSION@, dla QNAP Container Station.
+# Container Station -> Aplikacje -> Utwórz -> wklej ten plik (instrukcja: INSTRUKCJA.md).
+#
+# Dwa kontenery jednej aplikacji:
+#   kamery              – panel, mozaika dla telewizorów i Domofon (furtka, dzwonek);
+#   kamery-aktualizator – raz na kilka godzin sprawdza wydania na GitHubie i w oknie
+#                         nocnym instaluje nowszą wersję, ale tylko podpisaną kluczem
+#                         właściciela. Nie potrzebuje żadnego loginu ani hasła.
+services:
+  kamery:
+    # „stable” zawsze wskazuje ostatnią zainstalowaną wersję (przestawia ją aktualizator)
+    image: ghcr.io/dolegadolegowski/kamery-qnap:stable
+    container_name: kamery
+    labels:
+      pl.kamery.role: main
+    # sieć hosta: telewizory znajdują serwer w sieci domowej, kamery są osiągalne wprost
+    network_mode: host
+    restart: unless-stopped
+    # mały proces init: zbiera zakończone procesy pomocnicze (ffmpeg, hub)
+    init: true
+    environment:
+      TZ: Europe/Warsaw
+      # Domofon (furtka, dzwonek) działa w tym samym kontenerze, na porcie 8090
+      DOMOFON_HUB_URL: http://127.0.0.1:8090
+      # mozaika 3x3 dla telewizorów: ostrożne ustawienia dla słabszych procesorów NAS-ów
+      # (niezmierzone na QNAP-ie; zobacz INSTRUKCJA.md, „Ustawienia”)
+      MOSAIC_FPS: "12"
+      MOSAIC_THREADS: "4"
+      MOSAIC_PRESET: superfast
+      MOSAIC_BITRATE_KBPS: "4000"
+      MOSAIC_ALWAYS_ON: "true"
+      # dodatkowe nazwy, pod którymi otwierasz panel (oprócz adresu IP, nazwy QNAP-a i nazwa.local)
+      # ALLOWED_HOSTS: nas.example.lan
+    volumes:
+      - kamery-dane:/data
+      # stan aktualizacji pokazywany w panelu (zakładka „O aplikacji”), tylko do odczytu
+      - kamery-aktualizacje:/updater:ro
+      # jednorazowy import danych z poprzedniej instalacji: kamery-dane.tar w udziale Container/kamery/import
+      - /share/Container/kamery/import:/import:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 25s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  kamery-aktualizator:
+    image: ghcr.io/dolegadolegowski/kamery-qnap:stable
+    container_name: kamery-aktualizator
+    labels:
+      pl.kamery.role: updater
+    command: ["python", "-m", "backend.app.updater"]
+    # dostęp do Dockera wymaga konta root; kontener nie ma portów ani uprawnień jądra
+    user: "0:0"
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Warsaw
+      # true: instaluje sam w oknie poniżej; false: tylko sprawdza i pokazuje w panelu
+      AUTO_UPDATE: "true"
+      # godziny instalacji (czasu lokalnego); „zawsze” – bez czekania na okno
+      UPDATE_WINDOW: "03:00-05:00"
+      # co ile godzin sprawdzać GitHub (oraz zawsze przy starcie kontenera)
+      UPDATE_CHECK_HOURS: "6"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - kamery-aktualizacje:/state
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-m", "backend.app.updater", "health"]
+      interval: 60s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+volumes:
+  kamery-dane:
+  kamery-aktualizacje:

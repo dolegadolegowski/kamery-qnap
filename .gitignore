@@ -1,0 +1,49 @@
+.env
+.env.local
+.secrets/
+data/
+dist/
+# Zachowaj skrypty budowania wydania, pomijaj wygenerowane obrazy i SBOM-y.
+build/release-images*/
+build/release-sbom/
+build/scout-oci*/
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+node_modules/
+.pnpm-store/
+*.tsbuildinfo
+pnpm-debug.log*
+frontend/dist/
+frontend/coverage/
+.DS_Store
+*.log
+
+# private paths for make (DOMOFON_SOURCE, PUBLIC_DIR, PRIVATE_JSON)
+local.mk
+
+# files that hold secrets (also refused by build/public_export.py)
+kamery-dane*
+master.key
+*.key
+*.pem
+*.p12
+*.enc.json
+# NVR configuration backups (camera passwords)
+*.backup
+configFileExport*
+# credential files of tools
+.netrc
+_netrc
+.npmrc
+.pypirc
+.git-credentials
+*.p8
+.htpasswd

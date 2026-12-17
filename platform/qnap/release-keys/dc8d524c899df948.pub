@@ -1,0 +1,3 @@
+# Ed25519 public key that signs kamery-qnap releases (the private key stays
+# off GitHub). The updater installs only releases signed by a key listed here.
+J1UWHPXK7SwCglbf5W+yJ0eJUIfVeoTf6Om8E774V70=

@@ -1,0 +1,47 @@
+# Minimalny allowlistowany kontekst obrazu. Backupy i sekrety nie sa nawet
+# wysylane do daemona budujacego.
+**
+!Dockerfile
+!backend/
+!backend/**
+!frontend/
+!frontend/**
+# public keys of the release signers (QNAP image; never private keys)
+!platform/qnap/release-keys/*.pub
+
+# Lokalne artefakty wewnatrz dozwolonych katalogow.
+**/.env*
+**/.secrets/
+**/data/
+**/dist/
+**/node_modules/
+**/.pnpm-store/
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/*.py[cod]
+**/*.tsbuildinfo
+**/*.backup
+**/*.key
+**/*.pem
+**/*.log
+**/.DS_Store
+
+# files that by their nature hold secrets: never sent to the builder (the same list
+# as in .gitignore, so even an ignored stray file cannot end up in the image)
+**/master.key
+**/kamery-dane*
+**/*.enc.json
+**/configFileExport*
+**/*.p12
+**/*.p8
+**/*.pfx
+**/.netrc
+**/_netrc
+**/.npmrc
+**/.pypirc
+**/.git-credentials
+**/.htpasswd
+**/local.mk

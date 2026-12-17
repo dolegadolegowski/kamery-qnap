@@ -1,0 +1,4 @@
+# Files of the development repository that build/public_export.py never copies
+# into the public repository (one fnmatch pattern or folder per line).
+AGENTS.md
+docs/private/
