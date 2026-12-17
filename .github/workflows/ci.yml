@@ -66,11 +66,11 @@ jobs:
         with:
           version: 10.15.0
           run_install: false
+      # no cache here: the audit reads the lock file and installs nothing, so a pnpm
+      # store to save would not exist and the post-job cache step would fail
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-          cache-dependency-path: frontend/pnpm-lock.yaml
       - name: Audit Python lock set
         # the image installs exactly backend/requirements.lock
         run: |
