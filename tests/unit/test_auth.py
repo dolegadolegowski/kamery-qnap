@@ -160,6 +160,22 @@ async def test_managed_jwt_rejects_invalid_registered_and_role_claims(
 
 
 @pytest.mark.asyncio
+async def test_managed_jwt_rejects_an_algorithm_that_does_not_fit_the_key(
+    tmp_path, monkeypatch, rsa_keys
+):
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    _private_key, public_key = rsa_keys
+    settings = managed_settings(tmp_path)
+    ec_key = ec.generate_private_key(ec.SECP256R1())
+    token = jwt.encode(token_claims(settings), ec_key, algorithm="ES256")
+    monkeypatch.setattr(auth, "_jwks_client", lambda _url: FakeJwksClient(public_key))
+
+    with pytest.raises(HTTPException) as error:
+        await current_user(request_with_token(token), settings)
+    assert error.value.status_code == 401
+
+
 async def test_managed_jwt_rejects_bad_signature(tmp_path, monkeypatch, rsa_keys):
     from cryptography.hazmat.primitives.asymmetric import rsa
 

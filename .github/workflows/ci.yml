@@ -115,6 +115,19 @@ jobs:
           exit-code: "1"
           ignore-unfixed: true
           severity: CRITICAL,HIGH
+      # the image the NAS actually runs adds Node and the Domofon hub to the two above
+      - name: Build QNAP image
+        run: >-
+          docker build --file build/Qnap.Dockerfile --build-context domofon=domofon-hub
+          --build-arg APP_VERSION=${APP_VERSION} --tag kamery-qnap:ci .
+      - name: Scan QNAP image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: kamery-qnap:ci
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
       - name: Generate image SBOM
         uses: anchore/sbom-action@v0
         with:

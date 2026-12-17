@@ -91,7 +91,8 @@ async def current_user(
         )
         permissions = _extract_permissions(claims)
         roles = _extract_roles(claims)
-    except (jwt.PyJWTError, AssertionError, ValueError) as exc:
+    # TypeError: the token's alg names another key type than the JWKS key of its kid
+    except (jwt.PyJWTError, AssertionError, ValueError, TypeError) as exc:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Nieprawidłowy token") from exc
     return UserContext(
         subject=str(claims["sub"]),

@@ -23,7 +23,9 @@ ENVELOPE_VERSION = b"1"
 PAYLOAD_VERSION = 1
 INTEL_CONFIG_PATH = "Config/IntelConfig1"
 # common Imou recorder models tried when no key or model is given (public catalogue
-# names; the model of the recorder can always be typed in the import form)
+# names). The web import and BOOTSTRAP_BACKUP_FILE pass neither, so a recorder whose
+# backup is keyed by another model needs that model added here; key= and model= of
+# import_dahua_backup are reachable only from Python.
 PUBLIC_IMOU_MODELS = (
     "NVR1104HS-W-S2",
     "NVR1108HS-W-S2",

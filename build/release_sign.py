@@ -367,6 +367,8 @@ IMAGE_SOURCES = ("backend", "frontend", "domofon-hub", "platform")
 BUILD_LEFTOVERS = re.compile(
     r"(^|/)(node_modules|__pycache__|\.pytest_cache|\.mypy_cache|\.ruff_cache|\.pnpm-store)(/|$)"
     r"|\.py[cod]$|\.tsbuildinfo$|(^|/)\.DS_Store$"
+    # a local frontend build: .dockerignore keeps it out of the image
+    r"|^frontend/dist/"
 )
 
 
@@ -377,7 +379,13 @@ def ignored_in_image_sources() -> list[str]:
     listed = run(
         "git", "ls-files", "--others", "--ignored", "--exclude-standard", "--", *IMAGE_SOURCES
     )
-    return sorted(p for p in listed.splitlines() if p and not BUILD_LEFTOVERS.search(p))
+    # domofon-hub is copied through its own build context (--build-context domofon=…),
+    # which the main .dockerignore does not filter: nothing ignored may sit there
+    return sorted(
+        p
+        for p in listed.splitlines()
+        if p and (p.startswith("domofon-hub/") or not BUILD_LEFTOVERS.search(p))
+    )
 
 
 def check_public(repo: str) -> None:

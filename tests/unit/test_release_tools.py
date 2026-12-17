@@ -263,16 +263,24 @@ def test_publishing_refuses_ignored_files_in_image_folders(
     (repo / "backend").mkdir(parents=True)
     (repo / "frontend" / "node_modules").mkdir(parents=True)
     git(repo, "init", "-q")
-    (repo / ".gitignore").write_text("*.enc.json\nnode_modules/\n__pycache__/\n")
+    (repo / ".gitignore").write_text("*.enc.json\nnode_modules/\n__pycache__/\ndist/\n")
     (repo / "backend" / "app.py").write_text("")
     git(repo, "add", ".")
     monkeypatch.setattr(release_sign, "ROOT", repo)
     (repo / "frontend" / "node_modules" / "a.js").write_text("")
     (repo / "backend" / "__pycache__").mkdir()
     (repo / "backend" / "__pycache__" / "app.cpython-313.pyc").write_text("")
+    (repo / "frontend" / "dist").mkdir()
+    (repo / "frontend" / "dist" / "index.html").write_text("")
     assert release_sign.ignored_in_image_sources() == []  # build leftovers are fine
     (repo / "backend" / "cameras.enc.json").write_text("{}")
     assert release_sign.ignored_in_image_sources() == ["backend/cameras.enc.json"]
+    # the hub's folder is its own build context: even a Finder leftover would be copied
+    (repo / "backend" / "cameras.enc.json").unlink()
+    (repo / "domofon-hub" / "src").mkdir(parents=True)
+    (repo / ".gitignore").write_text("*.enc.json\nnode_modules/\n__pycache__/\ndist/\n.DS_Store\n")
+    (repo / "domofon-hub" / "src" / ".DS_Store").write_text("")
+    assert release_sign.ignored_in_image_sources() == ["domofon-hub/src/.DS_Store"]
 
 
 def test_public_commits_name_only_the_github_login(
