@@ -5,6 +5,7 @@ import { cameraApi, getSettingsAccessKey, setSettingsAccessKey } from '../api'
 import { CameraForm } from '../components/CameraForm'
 import { Modal } from '../components/Modal'
 import { ErrorState, LoadingState } from '../components/QueryState'
+import { PerformancePanel } from '../components/PerformancePanel'
 import { RecorderForm } from '../components/RecorderForm'
 import { StatusBadge } from '../components/StatusBadge'
 import { TvDevicesPanel, TvLayoutPanel } from '../components/TvPanels'
@@ -231,6 +232,7 @@ export function SettingsPage() {
         </form>
       ) : null}
 
+      <PerformancePanel canManage={canManage} onNotice={setNotice} />
       {cameras.length > 0 ? (
         <TvLayoutPanel canManage={canManage} onNotice={setNotice} cameras={cameras} />
       ) : null}

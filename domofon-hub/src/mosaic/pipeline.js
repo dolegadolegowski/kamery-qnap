@@ -68,6 +68,7 @@ export class MosaicPipeline extends EventEmitter {
     this.slots = layout(this.W, this.H);
     this._hlsDir = path.resolve(mosaic.hlsDir || path.join(os.tmpdir(), `domofon-hls-${process.pid}`));
     this._ffmpeg = mosaic.ffmpegPath || 'ffmpeg';
+    this._mode = mosaic.mode === 'always' ? 'always' : 'on-demand'; // setMode() changes it at run time
     this.idleCheckMs = idleCheckMs;
     this.encoderRestartMs = encoderRestartMs;
     this.encoderBackoffMs =
@@ -160,16 +161,54 @@ export class MosaicPipeline extends EventEmitter {
   touch() {
     this._lastAccessAt = Date.now();
   }
+  get mode() {
+    return this._mode;
+  }
+
+  /**
+   * 'always' keeps the cameras connected and the encoder running (starts them if needed);
+   * 'on-demand' lets the idle check stop them once nobody watches. A running mosaic is never
+   * restarted, so a TV that is watching notices nothing. Also restarts an 'always' mosaic that
+   * is down (a failed start, an admin stop): callers may repeat it.
+   */
+  setMode(mode) {
+    if (mode !== 'always' && mode !== 'on-demand') throw new Error(`unknown mosaic mode: ${mode}`);
+    if (mode !== this._mode) {
+      this._mode = mode;
+      this.log.info(mode === 'always' ? 'tryb FAST: mozaika stale gotowa' : 'tryb ECO: mozaika na żądanie');
+      this.emit('state');
+    }
+    return mode === 'always' && !this._desired ? this.start('always') : this._queue;
+  }
 
   // ---- lifecycle
   start(reason = 'api') {
     this.touch();
-    if (this._desired) return this._queue;
+    if (this._desired) {
+      if (reason === 'ring') this._retryNow();
+      return this._queue;
+    }
     this._desired = true;
     this._queue = this._queue
       .then(() => this._doStart(reason))
       .catch((err) => this._failStart(err));
     return this._queue;
+  }
+
+  /**
+   * A ring while the mosaic is already wanted (FAST): whatever waits in a back-off after an earlier
+   * failure is tried now, like in a cold start. Working cameras and a running encoder are untouched.
+   */
+  _retryNow() {
+    if (!this._running) return;
+    for (const cam of this._cams) cam.retryNow?.();
+    if (this._enc || !this._restartTimer) return;
+    clearTimeout(this._restartTimer);
+    this._restartTimer = null;
+    this._encFailures = 0;
+    this._queue = this._queue
+      .then(() => this._restartEncoder())
+      .catch((err) => this.log.error(`ponowne uruchomienie enkodera: ${err.message}`));
   }
 
   /** Undoes a half-started run and lets the next start() try again. */
@@ -448,7 +487,7 @@ export class MosaicPipeline extends EventEmitter {
   }
 
   _idleCheck() {
-    if (!this._running || this.m.mode !== 'on-demand') return;
+    if (!this._running || this._mode !== 'on-demand') return;
     if (this._fanout.clientCount() > 0) return;
     const idleMs = Date.now() - this._lastAccessAt;
     if (idleMs > this.m.idleStopSec * 1000) {
@@ -599,7 +638,7 @@ export class MosaicPipeline extends EventEmitter {
   state() {
     return {
       running: this._running,
-      mode: this.m.mode,
+      mode: this._mode,
       startedAt: this._running ? this._startedAt : null,
       reason: this._running ? this._reason : this._stopReason,
       lastAccessAgoMs: Date.now() - this._lastAccessAt,

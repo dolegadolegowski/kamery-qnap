@@ -34,6 +34,7 @@ import { Discovery } from './discovery.js';
 import { IdleSleepPreventer } from './host/power.js';
 import { PortalAttach } from './host/portal-attach.js';
 import { ProcessInfo } from './host/process-info.js';
+import { PerformanceFile } from './host/performance-file.js';
 import { ConfigAdmin } from './core/config-admin.js';
 
 export const LOG_RING_LINES = 2000;
@@ -74,6 +75,7 @@ export async function startApp({
   restartDelayMs = RESTART_DELAY_MS,
   portalAttachTiming,
   integrationDeps,
+  performanceFile = process.env.DOMOFON_PERFORMANCE_FILE || null,
 } = {}) {
   // §13.2.5: every line of this logger tree also lands in the ring buffer behind GET /api/admin/logs
   const logRing = new LogRing(LOG_RING_LINES);
@@ -212,6 +214,9 @@ export async function startApp({
     discovery = new Discovery({ discovery: cfg.discovery, title: cfg.ui.title, port, bind: cfg.server.bind, log: log.child('mdns') });
     discovery.start();
   }
+  // the camera panel's ECO/FAST switch (QNAP image); read once before the controller starts
+  const performanceMode = new PerformanceFile({ file: performanceFile, pipeline, configMode: cfg.mosaic.mode, log: log.child('tryb') });
+  await performanceMode.start();
   controller.start();
   // §5.7 Hik-Connect door: one background check ~3 s after the start (reuses a persisted session)
   if (door && typeof door.start === 'function') {
@@ -238,6 +243,7 @@ export async function startApp({
         server.close(() => resolve());
         if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
       });
+      performanceMode.stop();
       const jobs = [controller.stop(), power.stop(), portalAttach.stop()];
       if (discovery) jobs.push(discovery.stop());
       const results = await Promise.allSettled(jobs);

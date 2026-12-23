@@ -142,8 +142,14 @@ class Settings(BaseSettings):
     )
     mosaic_threads: int = Field(default=2, ge=1, le=8, validation_alias="MOSAIC_THREADS")
     # keep the TV mosaic encoding even with no TV watching: the TV picture then starts in about
-    # a second instead of ~8 s (8 inputs to open + the first HLS segments); costs ~0.4 CPU core
+    # a second instead of ~8 s (8 inputs to open + the first HLS segments); costs ~0.4 CPU core.
+    # Only the default: the ECO/FAST switch in the panel (performance.py) overrides it
     mosaic_always_on: bool = Field(default=True, validation_alias="MOSAIC_ALWAYS_ON")
+    # set by the QNAP image: its Domofon hub reads performance.json too, so the ECO/FAST switch
+    # also covers the doorbell view (an external hub keeps its own setting)
+    hub_follows_performance: bool = Field(
+        default=False, validation_alias="HUB_FOLLOWS_PERFORMANCE"
+    )
     ffmpeg_path: str = Field(default="/usr/bin/ffmpeg", validation_alias="FFMPEG_PATH")
 
     @field_validator("domofon_hub_url")
@@ -391,6 +397,10 @@ class Settings(BaseSettings):
     @property
     def layout_path(self) -> Path:
         return self.data_dir / "layout.json"
+
+    @property
+    def performance_path(self) -> Path:
+        return self.data_dir / "performance.json"
 
     @property
     def tv_devices_path(self) -> Path:

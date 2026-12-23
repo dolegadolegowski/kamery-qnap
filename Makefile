@@ -3,9 +3,9 @@ SHELL := /bin/sh
 PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 COMPOSE ?= docker compose
 COREPACK := $(shell command -v corepack 2>/dev/null)
-PNPM ?= $(if $(COREPACK),corepack pnpm,pnpm)
+PNPM ?= $(if $(COREPACK),corepack pnpm@10.15.0,pnpm)
 SERVICE_ID := imou-camera-viewer
-APP_VERSION := 0.4.0
+APP_VERSION := 0.5.0
 PACKAGE := dist/$(SERVICE_ID)-$(APP_VERSION).mspkg
 
 .DEFAULT_GOAL := help

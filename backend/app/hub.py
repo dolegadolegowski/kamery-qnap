@@ -77,6 +77,7 @@ class HubLink:
         self.code: str | None = None
         self.client_id: str | None = None
         self.door = DoorInfo()
+        self.mosaic: dict[str, Any] | None = None  # the hub's own mosaic: {running, mode}
         self._token: str | None = None
         self._request_id: str | None = None
         self._pair_started = 0.0
@@ -138,6 +139,8 @@ class HubLink:
 
     def _set(self, state: str, door: DoorInfo | None = None) -> None:
         changed = state != self.state
+        if state != "paired":
+            self.mosaic = None
         self.state = state
         if door is not None:
             changed = changed or door != self.door
@@ -196,9 +199,16 @@ class HubLink:
             self._set("unreachable", DoorInfo(reason="hub-unreachable"))
             return self._retry_delay()
         try:
-            door = response.json().get("door") or {}
+            state = response.json()
         except ValueError:
-            door = {}
+            state = {}
+        door = state.get("door") or {}
+        mosaic = state.get("mosaic")
+        self.mosaic = (
+            {"running": mosaic.get("running") is True, "mode": mosaic.get("mode")}
+            if isinstance(mosaic, dict)
+            else None
+        )
         self._failures = 0
         self._set("paired", door_info(door))
         return POLL_STATE_S

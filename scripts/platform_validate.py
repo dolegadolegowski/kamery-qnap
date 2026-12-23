@@ -20,7 +20,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 PLATFORM = ROOT / "platform"
 SERVICE_ID = "imou-camera-viewer"
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 REQUIRED_PLATFORM_FILES = (
     "manifest.yaml",
     "compose.yaml",
@@ -150,7 +150,7 @@ def validate_manifest(report: Report) -> None:
         if f"{SERVICE_ID}.{permission}" not in text:
             report.error(f"Manifest: brak uprawnienia {SERVICE_ID}.{permission}.")
     for archive in (
-        "images/imou-camera-viewer-0.4.0.oci.tar",
+        "images/imou-camera-viewer-0.5.0.oci.tar",
         "images/mediamtx-1.20.0.oci.tar",
     ):
         if archive not in text:

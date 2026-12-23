@@ -4,21 +4,21 @@
 #
 #   docker build --platform linux/amd64 -f build/Qnap.Dockerfile \
 #     --build-context domofon=domofon-hub \
-#     --build-arg APP_VERSION=0.4.0 --build-arg VCS_REF=$(git rev-parse HEAD) \
-#     -t ghcr.io/dolegadolegowski/kamery-qnap:0.4.0 .
+#     --build-arg APP_VERSION=0.5.0 --build-arg VCS_REF=$(git rev-parse HEAD) \
+#     -t ghcr.io/dolegadolegowski/kamery-qnap:0.5.0 .
 #
 # Needs the app image imou-camera-viewer:$APP_VERSION and
 # imou-camera-viewer-mediamtx:1.20.0 built first (see `make qnap-image`). The
 # `domofon` build context is the hub's folder (package.json and src/; Node 22,
 # no npm dependencies). The same image runs the self-updater as a second
 # service (`python -m backend.app.updater`, see docs/QNAP.md).
-ARG APP_VERSION=0.4.0
+ARG APP_VERSION=0.5.0
 ARG NODE_IMAGE=node:22.24.0-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
 FROM imou-camera-viewer-mediamtx:1.20.0 AS mediamtx
 FROM ${NODE_IMAGE} AS node
 
 FROM imou-camera-viewer:${APP_VERSION}
-ARG APP_VERSION=0.4.0
+ARG APP_VERSION=0.5.0
 ARG VCS_REF=unknown
 # GitHub repository the image is published from (owner/name): the updater reads
 # its releases and the label links the ghcr.io package to it

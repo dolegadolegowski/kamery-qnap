@@ -141,7 +141,7 @@ export class Controller {
         this.log.error(`nie można uruchomić źródła dzwonka ${src.type}: ${errText(err)}`);
       }
     }
-    if (this.cfg.mosaic.mode === 'always' && this._pipeline) {
+    if (this._pipeline && (this._pipeline.mode ?? this.cfg.mosaic.mode) === 'always') {
       Promise.resolve()
         .then(() => this._pipeline.start('always'))
         .catch((err) => this.log.error(`mozaika: ${errText(err)}`));

@@ -22,7 +22,7 @@ from generate_sbom import build_sbom
 
 ROOT = Path(__file__).resolve().parents[1]
 SERVICE_ID = "imou-camera-viewer"
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 PAYLOAD_FILES = (
     "manifest.yaml",
     "compose.yaml",

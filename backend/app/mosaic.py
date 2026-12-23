@@ -2,8 +2,9 @@
 stacks them 3x3 (slot 4 black: the TV app draws the wicket button there) and
 publishes H.264 to the MediaMTX path `tv_mosaic`, which MediaMTX serves as HLS.
 
-The process runs only while a TV watches (on demand) and restarts, debounced,
-when the layout or the set of online cameras changes.
+The process runs only while a TV watches (on demand) or all the time (always on,
+the FAST mode: see performance.py) and restarts, debounced, when the layout or the
+set of online cameras changes.
 """
 
 from __future__ import annotations
@@ -197,6 +198,13 @@ class MosaicManager:
         return self._last_view is not None and (
             self._clock() - self._last_view < self.idle_seconds
         )
+
+    def set_always_on(self, always_on: bool) -> None:
+        """ECO/FAST switch: applies at once; a running mosaic is not restarted."""
+
+        if self.always_on != always_on:
+            self.always_on = always_on
+            self._wake.set()
 
     def request_restart(self) -> None:
         """Layout or camera availability changed: rebuild the mosaic soon (debounced)."""

@@ -61,6 +61,17 @@ export interface HubStatus {
   mosaic?: { running: boolean; lastError: string | null }
 }
 
+export type PerformanceMode = 'eco' | 'fast'
+
+export interface PerformanceStatus {
+  mode: PerformanceMode
+  source: 'default' | 'user'
+  mosaicRunning: boolean
+  hubMosaic: { running: boolean; mode: string | null } | null
+  hubFollows: boolean
+  cpu: { coresUsed: number; cores: number } | null
+}
+
 export type UpdatePhase =
   | 'starting'
   | 'up-to-date'

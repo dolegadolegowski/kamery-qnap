@@ -28,6 +28,7 @@ from .media import MediaGateway
 from .middleware import is_lan_address
 from .models import CameraRecord, CameraStatus
 from .mosaic import COLS, HEIGHT, MOSAIC_PATH, ROWS, WIDTH, MosaicInput, MosaicManager
+from .performance import CpuMeter, Mode, PerformanceStore
 from .settings import get_settings
 from .store import CameraStore
 from .streams import proxy_stream
@@ -73,6 +74,8 @@ class TvService:
         mosaic: MosaicManager,
         bus: ChangeBus,
         version: str,
+        performance: PerformanceStore,
+        cpu: CpuMeter | None = None,
     ):
         self.store = store
         self.media = media
@@ -82,6 +85,8 @@ class TvService:
         self.mosaic = mosaic
         self.bus = bus
         self.version = version
+        self.performance = performance
+        self.cpu = cpu or CpuMeter()
         self._online: frozenset[str] = frozenset()
         self._ready = False
         self._ready_at = 0.0
@@ -123,6 +128,23 @@ class TvService:
     def layout_changed(self) -> None:
         self.mosaic.request_restart()
         self.bus.notify()
+
+    def set_performance(self, mode: Mode) -> None:
+        self.performance.choose(mode)
+        self.mosaic.set_always_on(mode == "fast")
+        self.bus.notify()
+
+    def performance_payload(self) -> dict[str, Any]:
+        self.cpu.sample()
+        return {
+            "mode": self.performance.mode,
+            "source": self.performance.source,
+            "mosaicRunning": self.mosaic.running,
+            # the doorbell mosaic of the Domofon hub; None when the hub does not say
+            "hubMosaic": self.hub.mosaic,
+            "hubFollows": get_settings().hub_follows_performance,
+            "cpu": self.cpu.public(),
+        }
 
     async def mosaic_ready(self) -> bool:
         now = time.monotonic()
@@ -360,6 +382,31 @@ async def reset_layout(request: Request) -> dict[str, Any]:
     resolved = await service.layout.reset(cameras)
     service.layout_changed()
     return _layout_payload(resolved)
+
+
+class PerformanceBody(BaseModel):
+    mode: Mode
+
+
+@portal_router.get("/api/performance", dependencies=[Depends(require_permission("read"))])
+async def get_performance(request: Request) -> dict[str, Any]:
+    return _service(request).performance_payload()
+
+
+@portal_router.put("/api/performance", dependencies=[Depends(settings_write_guard)])
+async def put_performance(body: PerformanceBody, request: Request) -> dict[str, Any]:
+    service = _service(request)
+    try:
+        service.set_performance(body.mode)
+    except OSError as exc:
+        raise HTTPException(
+            status.HTTP_507_INSUFFICIENT_STORAGE, "Nie można zapisać trybu pracy (brak miejsca?)"
+        ) from exc
+    logger.info(
+        f"Tryb pracy: {body.mode.upper()}",
+        extra={"event": "performance.changed", "mode": body.mode},
+    )
+    return service.performance_payload()
 
 
 @portal_router.get("/api/tv/devices", dependencies=[Depends(require_permission("read"))])

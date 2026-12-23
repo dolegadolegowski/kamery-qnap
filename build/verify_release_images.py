@@ -122,14 +122,14 @@ def verify(
 
 
 def main() -> int:
-    base = Path("build/release-images-0.4.0")
+    base = Path("build/release-images-0.5.0")
     results = [
         verify(
-            base / "imou-camera-viewer-0.4.0.oci.tar",
-            "docker.io/library/imou-camera-viewer:0.4.0",
-            "0.4.0",
+            base / "imou-camera-viewer-0.5.0.oci.tar",
+            "docker.io/library/imou-camera-viewer:0.5.0",
+            "0.5.0",
             "10001:10001",
-            "0.4.0",
+            "0.5.0",
         ),
         verify(
             base / "mediamtx-1.20.0.oci.tar",

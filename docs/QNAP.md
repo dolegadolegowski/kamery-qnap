@@ -93,12 +93,19 @@ Potem wgraj poprawny `kamery-dane.tar` i uruchom aplikację ponownie.
 - `MOSAIC_FPS`, `MOSAIC_PRESET`, `MOSAIC_THREADS`: płynność mozaiki 3×3 i obciążenie procesora. Starsze procesory NAS-ów są słabe, dlatego domyślnie jest 12 klatek/s i preset `superfast`. Obciążenie sprawdzisz w Container Station (kontener `kamery` → zużycie CPU) albo w Monitorze zasobów QTS.
   - Jeśli QNAP jest za bardzo obciążony: obniż `MOSAIC_FPS` do 10 albo ustaw preset `ultrafast`.
   - Jeśli ma zapas: ustaw `MOSAIC_FPS` 15 i preset `veryfast`.
-- `MOSAIC_ALWAYS_ON`:
-  - `true`: obraz na telewizorze startuje po około sekundzie, ale mozaika stale obciąża procesor;
-  - `false`: mozaika działa tylko wtedy, gdy telewizor ogląda, a start trwa kilka sekund.
+- `MOSAIC_ALWAYS_ON`: tryb pracy, dopóki nie wybierzesz go w panelu (`true` = FAST, `false` = ECO). Wybór w panelu ma pierwszeństwo: patrz „Tryb ECO i FAST”.
 - `ALLOWED_HOSTS`: dodatkowe nazwy, pod którymi otwierasz panel.
 
 Po zmianie ustawień: Container Station → Aplikacje → `kamery` → **Edytuj** → zapisz zmiany. Aplikacja uruchomi się ponownie, a dane zostają.
+
+## Tryb ECO i FAST
+
+Panel → Ustawienia → **Tryb pracy**. Zmiana działa od razu, bez restartu, i zostaje po restarcie i aktualizacji.
+
+- **ECO**: podgląd uruchamia się dopiero, gdy telewizor go potrzebuje. Procesor jest prawie wolny, ale na obraz czeka się kilka sekund dłużej.
+- **FAST**: mozaika 3×3 i podgląd domofonu działają cały czas. Obraz pojawia się szybciej, ale procesor stale pracuje.
+
+Pod przełącznikiem widać, czy obie mozaiki działają i ile rdzeni procesora zużywa cała usługa. Jeśli w trybie FAST QNAP jest za bardzo obciążony, wróć do ECO albo obniż `MOSAIC_FPS`.
 
 ## Ustawienia Domofonu
 

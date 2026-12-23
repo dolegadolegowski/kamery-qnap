@@ -32,6 +32,6 @@ def read_json_object(path: Path) -> dict[str, Any] | None:
 
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, ValueError):  # ValueError: not JSON, or not even UTF-8
         return None
     return raw if isinstance(raw, dict) else None

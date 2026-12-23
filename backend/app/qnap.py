@@ -172,8 +172,15 @@ class MediaMtxSupervisor:
 class HubSupervisor:
     """Keeps the Domofon hub (`node src/main.js`) running while the app runs."""
 
-    def __init__(self, config: Path, node: str = NODE, hub_dir: Path = HUB_DIR):
+    def __init__(
+        self,
+        config: Path,
+        node: str = NODE,
+        hub_dir: Path = HUB_DIR,
+        performance_file: Path | None = None,
+    ):
         self.config = config
+        self.performance_file = performance_file
         self.node = node
         self.hub_dir = hub_dir
         self.starts = 0
@@ -191,6 +198,9 @@ class HubSupervisor:
         # nothing of the app's own settings (MediaMTX API password, tokens) reaches the hub
         env = {key: os.environ[key] for key in HUB_ENV_KEYS if key in os.environ}
         env["DOMOFON_CONFIG"] = str(self.config)
+        if self.performance_file is not None:
+            # the panel's ECO/FAST switch: the hub's own mosaic follows it (performance.py)
+            env["DOMOFON_PERFORMANCE_FILE"] = str(self.performance_file)
         env["NODE_ENV"] = "production"
         return env
 
@@ -303,6 +313,7 @@ def main() -> None:
     # the hub runs in this container; a default here, not an image ENV, so a value
     # set in the application YAML survives the updater's recreate (see updater.create_body)
     os.environ.setdefault("DOMOFON_HUB_URL", "http://127.0.0.1:8090")
+    os.environ.setdefault("HUB_FOLLOWS_PERFORMANCE", "true")
     configure_logging()
     settings = get_settings()
     # before the hub starts: the bundle may carry the hub's configuration and state
@@ -329,7 +340,7 @@ def main() -> None:
         hub_config = hub_config_path(os.environ.get("DOMOFON_CONFIG"))
         if hub_config is not None:
             # assigned before it starts: a SIGTERM from here on reaches it in the finally
-            hub = HubSupervisor(hub_config)
+            hub = HubSupervisor(hub_config, performance_file=settings.performance_path)
             hub.start()
         serve_main()
     finally:

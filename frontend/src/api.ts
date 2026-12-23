@@ -6,6 +6,8 @@ import type {
   DahuaRecorderInput,
   HubStatus,
   MutationMessage,
+  PerformanceMode,
+  PerformanceStatus,
   RecorderCreateResponse,
   TvDevicesResponse,
   TvLayout,
@@ -195,6 +197,20 @@ export const tvApi = {
 
   hub(signal?: AbortSignal) {
     return request<HubStatus>('hub', { signal })
+  },
+}
+
+export const performanceApi = {
+  status(signal?: AbortSignal) {
+    return request<PerformanceStatus>('performance', { signal })
+  },
+
+  choose(mode: PerformanceMode) {
+    return request<PerformanceStatus>('performance', {
+      method: 'PUT',
+      headers: settingsHeaders(),
+      body: JSON.stringify({ mode }),
+    })
   },
 }
 

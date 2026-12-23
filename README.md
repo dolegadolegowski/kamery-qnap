@@ -1,6 +1,6 @@
 # Imou Camera Viewer
 
-Imou Camera Viewer 0.4.0 wyswietla podglad wszystkich kanalow rejestratora jako jedna bezszwowa, responsywna sciane wideo. Widok nie wymaga logowania w trybie standalone; dane dostepowe sa zapisywane raz w ustawieniach, szyfrowane w wolumenie serwera i nigdy nie sa wysylane do przegladarki. Aplikacja dziala w Safari na macOS i iPhone oraz we wspolczesnych przegladarkach obslugujacych HLS/MSE.
+Imou Camera Viewer 0.5.0 wyswietla podglad wszystkich kanalow rejestratora jako jedna bezszwowa, responsywna sciane wideo. Widok nie wymaga logowania w trybie standalone; dane dostepowe sa zapisywane raz w ustawieniach, szyfrowane w wolumenie serwera i nigdy nie sa wysylane do przegladarki. Aplikacja dziala w Safari na macOS i iPhone oraz we wspolczesnych przegladarkach obslugujacych HLS/MSE.
 
 ## Szybki start
 
@@ -21,7 +21,7 @@ make platform-package
 
 Przy pierwszym uruchomieniu testow poza Dockerem wykonaj `make dev-install`; wymaga to Python 3.13, Node 22 z Corepack i dostepu do rejestrow zaleznosci.
 
-Paczka powstaje jako `dist/imou-camera-viewer-0.4.0.mspkg`.
+Paczka powstaje jako `dist/imou-camera-viewer-0.5.0.mspkg`.
 
 ## Pierwsze kamery
 

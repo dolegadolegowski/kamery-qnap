@@ -9,7 +9,7 @@ def test_platform_endpoints_are_safe_and_versioned():
     with TestClient(app) as client:
         live = client.get("/platform/health/live")
         assert live.status_code == 200
-        assert live.json()["version"] == "0.4.0"
+        assert live.json()["version"] == "0.5.0"
 
         metadata = client.get("/platform/metadata")
         assert metadata.status_code == 200

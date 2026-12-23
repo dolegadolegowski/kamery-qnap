@@ -23,7 +23,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 ROOT = Path(__file__).resolve().parents[1]
 SERVICE_ID = "imou-camera-viewer"
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 REQUIRED_ARCHITECTURES = frozenset({"linux/amd64", "linux/arm64"})
 REQUIRED_IMAGE_REFERENCES = frozenset(
     {f"imou-camera-viewer:{VERSION}", "imou-camera-viewer-mediamtx:1.20.0"}

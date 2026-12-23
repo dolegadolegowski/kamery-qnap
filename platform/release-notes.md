@@ -1,3 +1,12 @@
+# Imou Camera Viewer 0.5.0
+
+- przełącznik trybu pracy w panelu (Ustawienia → Tryb pracy), działa od razu, bez restartu:
+  - **ECO**: mozaiki działają tylko wtedy, gdy telewizor ogląda; małe obciążenie procesora, start obrazu trwa kilka sekund dłużej;
+  - **FAST**: mozaika 3×3 i mozaika domofonu są stale połączone z kamerami i kodowane, więc obraz na telewizorze startuje szybciej; procesor pracuje bez przerwy;
+- wybór zapisuje się w `/data/performance.json` i zostaje po restarcie i aktualizacji; dopóki nikt nie wybierze trybu, decyduje `MOSAIC_ALWAYS_ON` (`false` = ECO, `true` = FAST);
+- hub Domofonu 1.3.1 czyta ten sam plik (`DOMOFON_PERFORMANCE_FILE`), więc tryb obejmuje też podgląd po dzwonku; zmiana trybu nie przerywa trwającego podglądu;
+- panel pokazuje, czy obie mozaiki działają i ile rdzeni procesora zużywa cała usługa (`GET /api/performance`).
+
 # Imou Camera Viewer 0.4.0
 
 - obraz dla QNAP-a zawiera też hub Domofonu (furtka i dzwonek, Node 22): działa w tym samym kontenerze na porcie 8090, gdy w woluminie danych jest jego konfiguracja (`DOMOFON_CONFIG`); osobny komputer z hubem nie jest już potrzebny;

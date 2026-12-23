@@ -296,6 +296,14 @@ export class CameraSource extends EventEmitter {
     this._watchdog = setInterval(() => this._tick(), this.watchdogIntervalMs);
   }
 
+  /** Waiting in the back-off after a failure: connects now, from the shortest delay again. */
+  retryNow() {
+    if (!this._started || !this._restartTimer) return;
+    clearTimeout(this._restartTimer);
+    this._backoffIdx = 0;
+    this._spawn();
+  }
+
   async stop() {
     this._started = false;
     clearTimeout(this._restartTimer);

@@ -8,7 +8,7 @@ function clampRefreshInterval(value: number | undefined) {
 export const appConfig = {
   apiBasePath: runtime.apiBasePath?.trim() || './api',
   appName: runtime.appName?.trim() || 'Imou Viewer',
-  version: runtime.version?.trim() || import.meta.env.VITE_APP_VERSION || '0.4.0',
+  version: runtime.version?.trim() || import.meta.env.VITE_APP_VERSION || '0.5.0',
   locale: runtime.locale === 'en' ? 'en' : 'pl',
   cameraRefreshIntervalMs: clampRefreshInterval(runtime.cameraRefreshIntervalMs),
   platformMode: runtime.platformMode === 'managed' ? 'managed' : 'standalone',

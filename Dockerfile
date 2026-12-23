@@ -23,7 +23,7 @@ RUN python -m pip install --prefix=/install --require-hashes --no-deps --require
 
 FROM python:3.13.15-slim-bookworm@sha256:00faa2debb87529f9f0764e9491d8ba400a3678976616c3bd7cb193745ac20d1 AS runtime
 
-ARG APP_VERSION=0.4.0
+ARG APP_VERSION=0.5.0
 ARG VCS_REF=unknown
 LABEL pl.imou-camera-viewer.tv-gateway="1" \
       org.opencontainers.image.title="Imou Camera Viewer" \

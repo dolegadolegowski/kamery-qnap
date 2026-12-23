@@ -511,6 +511,10 @@ def test_hub_gets_only_its_own_environment(monkeypatch):
     monkeypatch.setenv("TZ", "Europe/Warsaw")
     env = HubSupervisor(Path("/data/domofon/config.json")).environment()
     assert env["DOMOFON_CONFIG"] == "/data/domofon/config.json"
+    assert "DOMOFON_PERFORMANCE_FILE" not in env
+    shared = Path("/data/performance.json")
+    with_file = HubSupervisor(Path("/data/domofon/config.json"), performance_file=shared)
+    assert with_file.environment()["DOMOFON_PERFORMANCE_FILE"] == str(shared)
     assert env["TZ"] == "Europe/Warsaw"
     assert env["NODE_ENV"] == "production"
     assert "s3cret" not in "".join(env.values())

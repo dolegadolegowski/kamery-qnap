@@ -16,7 +16,7 @@ from backend.app.settings import (
 def test_default_contract_values(tmp_path):
     settings = Settings(data_dir=tmp_path)
     assert settings.service_id == "imou-camera-viewer"
-    assert settings.app_version == "0.4.0"
+    assert settings.app_version == "0.5.0"
     assert settings.audience == "imou-camera-viewer"
     assert settings.camera_store_path == tmp_path / "cameras.enc.json"
 

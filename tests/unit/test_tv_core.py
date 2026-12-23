@@ -231,6 +231,40 @@ def test_mosaic_manager_always_on_runs_without_viewers():
     asyncio.run(scenario())
 
 
+def test_mosaic_manager_switches_between_eco_and_fast_without_a_restart():
+    async def scenario() -> None:
+        now = [0.0]
+        procs: list[FakeProc] = []
+
+        async def spawn(*argv: str, **_: Any) -> FakeProc:
+            procs.append(FakeProc())
+            return procs[-1]
+
+        async def inputs() -> list[MosaicInput]:
+            return [MosaicInput(None)] * 9
+
+        manager = MosaicManager(
+            ffmpeg="ffmpeg", rtsp_base="rtsp://m:8554", fps=15, bitrate_kbps=4000, threads=2,
+            idle_seconds=90, inputs=inputs, clock=lambda: now[0], spawn=spawn,
+        )
+        await manager.step()
+        assert not procs  # eco: nobody watches
+        manager.set_always_on(True)
+        await manager.step()
+        assert len(procs) == 1 and manager.running
+        manager.touch()  # a TV starts watching, then somebody picks eco: it keeps its picture
+        manager.set_always_on(False)
+        now[0] += 5
+        await manager.step()
+        assert len(procs) == 1 and not procs[0].terminated
+        now[0] += 91
+        await manager.step()
+        assert procs[0].terminated and not manager.running
+        await manager.close()
+
+    asyncio.run(scenario())
+
+
 def test_mosaic_manager_backs_off_after_a_crash():
     async def scenario() -> None:
         now = [0.0]

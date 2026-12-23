@@ -47,3 +47,6 @@ _netrc
 .git-credentials
 *.p8
 .htpasswd
+
+# household notes: never committed
+docs/private/

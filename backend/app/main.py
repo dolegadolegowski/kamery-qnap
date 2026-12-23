@@ -28,6 +28,7 @@ from .middleware import (
 from .models import CameraStatus
 from .mosaic import MOSAIC_PATH, MosaicManager
 from .notifications import NotificationClient
+from .performance import PerformanceStore
 from .settings import get_settings
 from .store import CameraStore
 from .tv import ChangeBus, TvService, portal_router, tv_router
@@ -95,6 +96,7 @@ async def _status_monitor(app: FastAPI) -> None:
                 )
         tv_service = getattr(app.state, "tv_service", None)
         if tv_service is not None:
+            tv_service.cpu.sample()
             await tv_service.cameras_changed()
 
 
@@ -114,6 +116,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.layout_store = LayoutStore(settings.layout_path)
     hub = HubLink(settings.domofon_hub_url, settings.hub_store_path, cipher, on_change=bus.notify)
     service_box: list[TvService] = []
+    performance = PerformanceStore(
+        settings.performance_path, default_fast=settings.mosaic_always_on
+    )
+    try:
+        performance.load()
+    except OSError:
+        # a full disk: the mode still applies here, only the hub does not hear about it
+        logger.warning("performance_mode_not_saved", extra={"event": "performance.write_failed"})
 
     async def mosaic_inputs() -> list:  # type: ignore[type-arg]
         return await service_box[0].mosaic_inputs()
@@ -125,7 +135,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         bitrate_kbps=settings.mosaic_bitrate_kbps,
         threads=settings.mosaic_threads,
         idle_seconds=settings.mosaic_idle_seconds,
-        always_on=settings.mosaic_always_on,
+        always_on=performance.mode == "fast",
         preset=settings.mosaic_preset,
         inputs=mosaic_inputs,
     )
@@ -138,6 +148,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         mosaic=mosaic,
         bus=bus,
         version=settings.app_version,
+        performance=performance,
     )
     service_box.append(app.state.tv_service)
     hub.start()

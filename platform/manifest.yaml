@@ -3,7 +3,7 @@ kind: Microservice
 metadata:
   id: imou-camera-viewer
   name: Imou Camera Viewer
-  version: 0.4.0
+  version: 0.5.0
   description: Responsywny podglad i zarzadzanie kamerami rejestratora Imou przez WWW.
   icon: icon.svg
   license:
@@ -16,7 +16,7 @@ compatibility:
 distribution:
   type: offline
   imageArchives:
-    - images/imou-camera-viewer-0.4.0.oci.tar
+    - images/imou-camera-viewer-0.5.0.oci.tar
     - images/mediamtx-1.20.0.oci.tar
 runtime:
   composeFile: compose.yaml

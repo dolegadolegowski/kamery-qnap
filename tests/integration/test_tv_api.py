@@ -109,3 +109,30 @@ def test_metadata_announces_tv_capabilities():
     with TestClient(app) as client:
         capabilities = client.get("/platform/metadata").json()["capabilities"]
         assert "tv-mosaic" in capabilities and "door-control" in capabilities
+
+
+def test_performance_switch_applies_at_once_and_is_stored():
+    with TestClient(app) as client:
+        service = app.state.tv_service
+        first = client.get("/api/performance").json()
+        assert first["mode"] == "eco" and first["source"] == "default"
+        assert first["hubMosaic"] is None
+        assert client.put("/api/performance", json={"mode": "turbo"}).status_code == 422
+        fast = client.put("/api/performance", json={"mode": "fast"})
+        assert fast.status_code == 200 and fast.json()["mode"] == "fast"
+        assert service.mosaic.always_on is True
+        assert '"fast"' in service.performance.path.read_text()
+    with TestClient(app) as client:  # a restart keeps the choice
+        assert client.get("/api/performance").json()["source"] == "user"
+        assert app.state.tv_service.mosaic.always_on is True
+        client.put("/api/performance", json={"mode": "eco"})
+        assert app.state.tv_service.mosaic.always_on is False
+
+
+def test_performance_switch_needs_the_settings_right(monkeypatch):
+    from backend.app import auth
+
+    monkeypatch.setattr(auth, "_read_optional_key", lambda _path: "klucz")
+    with TestClient(app) as client:
+        assert client.put("/api/performance", json={"mode": "fast"}).status_code == 403
+        assert client.get("/api/performance").status_code == 200
